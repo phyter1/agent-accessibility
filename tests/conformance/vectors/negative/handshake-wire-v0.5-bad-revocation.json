@@ -1,0 +1,18 @@
+{
+  "protocol_version": "0.5",
+  "flows": {
+    "agent_assertion": {
+      "nonce_endpoint": "https://api.example.com/v1/auth/nonce",
+      "nonce_algorithm": "ed25519",
+      "nonce_ttl_seconds": 60,
+      "proof_format": "jws-compact"
+    },
+    "revocation": {
+      "revoke_endpoint": "https://api.example.com/v1/auth/revoke",
+      "request_body_field": "jti",
+      "success_status": 200,
+      "not_found_status": 404,
+      "already_revoked_status": 409
+    }
+  }
+}

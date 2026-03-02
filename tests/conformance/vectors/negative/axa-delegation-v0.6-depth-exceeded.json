@@ -1,0 +1,26 @@
+{
+  "_test_id": "AXA-D01: delegation_depth exceeds max_delegation_depth",
+  "sub": "agent://acme.corp/deep-agent/v1",
+  "aas:delegator_sub": "agent://acme.corp/mid-agent/v1",
+  "aas:root_sub": "agent://acme.corp/orchestrator/v1",
+  "aas:delegation_depth": 11,
+  "aas:max_delegation_depth": 5,
+  "aas:delegation_fan_out": 1,
+  "aas:max_delegation_fan_out": 20,
+  "aas:delegated_scope": ["orders:read"],
+  "aas:delegated_risk_ceiling": "low",
+  "aas:delegated_assurance": "A1_delegated",
+  "aas:delegation_path": [
+    "agent://acme.corp/orchestrator/v1",
+    "agent://acme.corp/agent-2/v1",
+    "agent://acme.corp/agent-3/v1",
+    "agent://acme.corp/agent-4/v1",
+    "agent://acme.corp/agent-5/v1",
+    "agent://acme.corp/agent-6/v1",
+    "agent://acme.corp/agent-7/v1",
+    "agent://acme.corp/agent-8/v1",
+    "agent://acme.corp/agent-9/v1",
+    "agent://acme.corp/mid-agent/v1",
+    "agent://acme.corp/deep-agent/v1"
+  ]
+}

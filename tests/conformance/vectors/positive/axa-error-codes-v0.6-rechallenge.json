@@ -1,0 +1,9 @@
+{
+  "type": "https://example.com/problems/rechallenge-required",
+  "title": "Re-challenge Required",
+  "status": 403,
+  "detail": "Behavioral confidence score dropped below threshold. Complete a new challenge to continue.",
+  "correlation_id": "req_axa_rech_001abc",
+  "retryable": true,
+  "error_code": "RECHALLENGE_REQUIRED"
+}

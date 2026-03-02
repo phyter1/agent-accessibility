@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-handshake-wire-v0.6.schema.json",
+  "title": "AAS Handshake Wire Protocol v0.6",
+  "description": "Extends v0.5 wire protocol with AXA endpoints: challenge, challenge/verify, attestation, updated nonce with manifest_etag, micro-challenge format, and grace window configuration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "flows"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "Wire protocol version, independent of manifest version."
+    },
+    "flows": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "agent_assertion": {
+          "$ref": "#/$defs/agentAssertionFlow"
+        },
+        "delegation_token": {
+          "$ref": "#/$defs/delegationTokenFlow"
+        },
+        "step_up_approval": {
+          "$ref": "#/$defs/stepUpApprovalFlow"
+        },
+        "revocation": {
+          "$ref": "#/$defs/revocationFlow"
+        },
+        "axa_challenge": {
+          "$ref": "#/$defs/axaChallengeFlow"
+        },
+        "axa_attestation": {
+          "$ref": "#/$defs/axaAttestationFlow"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "agentAssertionFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce_endpoint",
+        "nonce_algorithm",
+        "proof_format"
+      ],
+      "properties": {
+        "nonce_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to obtain a nonce challenge."
+        },
+        "nonce_algorithm": {
+          "type": "string",
+          "enum": [
+            "ed25519",
+            "es256"
+          ]
+        },
+        "nonce_ttl_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 60
+        },
+        "proof_format": {
+          "type": "string",
+          "enum": [
+            "jws-compact",
+            "raw-signature"
+          ]
+        },
+        "manifest_etag_required": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, nonce requests MUST include manifest_etag. Mismatch returns 409 MANIFEST_STALE."
+        }
+      }
+    },
+    "delegationTokenFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token_endpoint",
+        "token_format",
+        "required_claims"
+      ],
+      "properties": {
+        "token_endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "token_format": {
+          "type": "string",
+          "enum": [
+            "jwt",
+            "opaque"
+          ]
+        },
+        "required_claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "max_delegation_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 5
+        },
+        "max_delegation_fan_out": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "jwks_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "callback_verification_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "Provider endpoint for delegation callback verification."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "token_format": {
+                "const": "jwt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "jwks_uri"
+            ]
+          }
+        }
+      ]
+    },
+    "stepUpApprovalFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_endpoint",
+        "callback_mechanism"
+      ],
+      "properties": {
+        "approval_endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "callback_mechanism": {
+          "type": "string",
+          "enum": [
+            "polling",
+            "webhook"
+          ]
+        },
+        "polling_endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "webhook_events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected",
+              "expired"
+            ]
+          },
+          "minItems": 1
+        },
+        "approval_ttl_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 86400,
+          "default": 3600
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "callback_mechanism": {
+                "const": "polling"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "polling_endpoint"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "callback_mechanism": {
+                "const": "webhook"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "webhook_events"
+            ]
+          }
+        }
+      ]
+    },
+    "revocationFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revoke_endpoint",
+        "request_body_field",
+        "success_status",
+        "not_found_status",
+        "already_revoked_status"
+      ],
+      "properties": {
+        "revoke_endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "request_body_field": {
+          "type": "string",
+          "const": "jti"
+        },
+        "success_status": {
+          "type": "integer",
+          "const": 204
+        },
+        "not_found_status": {
+          "type": "integer",
+          "const": 404
+        },
+        "already_revoked_status": {
+          "type": "integer",
+          "const": 409
+        }
+      }
+    },
+    "axaChallengeFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "challenge_endpoint",
+        "verify_endpoint",
+        "supported_challenge_types",
+        "challenge_ttl_seconds"
+      ],
+      "properties": {
+        "challenge_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to request a challenge set."
+        },
+        "verify_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to submit challenge responses for verification."
+        },
+        "supported_challenge_types": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "description": "Challenge types supported by this provider. MUST include at least compute_chain and schema_transform (MVCS)."
+        },
+        "challenge_ttl_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 60,
+          "description": "Time-to-live for issued challenge sets."
+        },
+        "max_challenges_per_set": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 3,
+          "description": "Maximum number of challenges in a single challenge set."
+        },
+        "rechallenge_grace_window_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 10000,
+          "default": 5000,
+          "description": "Grace period for in-flight requests when rechallenge is triggered."
+        },
+        "micro_challenge": {
+          "$ref": "#/$defs/microChallengeConfig"
+        }
+      }
+    },
+    "axaAttestationFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attestation_endpoint",
+        "supported_evidence_types"
+      ],
+      "properties": {
+        "attestation_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to submit attestation evidence."
+        },
+        "supported_evidence_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "tee_intel_tdx",
+              "tee_nvidia_cc",
+              "spiffe_svid",
+              "tpm_attestation"
+            ]
+          }
+        },
+        "max_evidence_age_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 86400,
+          "default": 3600,
+          "description": "Maximum age of attestation evidence. Evidence older than this MUST be rejected."
+        },
+        "nonce_binding_required": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether attestation evidence MUST bind to the session nonce."
+        }
+      }
+    },
+    "microChallengeConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "trigger_risk_levels"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether micro-challenges are enabled at high-risk decision points."
+        },
+        "trigger_risk_levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "medium",
+              "high"
+            ]
+          },
+          "minItems": 1,
+          "description": "Risk levels that trigger micro-challenges."
+        },
+        "time_limit_ms": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 5000,
+          "default": 2000,
+          "description": "Time limit for micro-challenge response."
+        },
+        "min_prove_items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "default": 2,
+          "description": "Minimum number of session state elements to prove per micro-challenge."
+        },
+        "require_state_derivation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether micro-challenges MUST include at least one derived computation."
+        }
+      }
+    }
+  }
+}

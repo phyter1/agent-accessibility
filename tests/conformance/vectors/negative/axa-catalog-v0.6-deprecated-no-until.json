@@ -1,0 +1,16 @@
+{
+  "_test_id": "AXA-C: deprecated challenge without minimum_supported_until",
+  "catalog_version": "1.1.0",
+  "challenge_types": [
+    {
+      "type_id": "legacy_challenge",
+      "version": "1.0.0",
+      "lifecycle": "deprecated",
+      "minimum_assurance_level": "A1",
+      "mvcs_required": false,
+      "description": "This should fail: deprecated challenges MUST have minimum_supported_until.",
+      "time_limit_ms": 5000,
+      "params_schema_uri": "https://aas.dev/schemas/challenges/legacy-params.json"
+    }
+  ]
+}

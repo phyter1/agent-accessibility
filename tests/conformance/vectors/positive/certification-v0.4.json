@@ -1,0 +1,14 @@
+{
+  "level": "peer_reviewed",
+  "assessor": "Internal Standards Board",
+  "issued_at": "2026-03-01T00:00:00Z",
+  "expires_at": "2026-09-01T00:00:00Z",
+  "report_uri": "https://api.example.com/security/aas-peer-review.pdf",
+  "evidence_artifacts": [
+    {
+      "name": "vector-run",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "uri": "https://api.example.com/security/vector-run.txt"
+    }
+  ]
+}

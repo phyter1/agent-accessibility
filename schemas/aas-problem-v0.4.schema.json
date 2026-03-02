@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-problem-v0.4.schema.json",
+  "title": "AAS Problem Details v0.4",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "type",
+    "title",
+    "status",
+    "correlation_id",
+    "retryable",
+    "error_code"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "format": "uri"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "detail": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string",
+      "format": "uri"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "retry_after_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error_code": {
+      "$ref": "./aas-error-codes-v0.4.schema.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": 429
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "retry_after_seconds"
+        ],
+        "properties": {
+          "error_code": {
+            "const": "RATE_LIMITED"
+          },
+          "retryable": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}

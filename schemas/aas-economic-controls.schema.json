@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-economic-controls.schema.json",
+  "title": "AAS Economic Controls",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "max_request_tokens",
+    "max_response_tokens",
+    "max_latency_ms",
+    "fallback_policy"
+  ],
+  "properties": {
+    "max_request_tokens": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_response_tokens": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_latency_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fallback_policy": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "summarize",
+        "batch",
+        "cached"
+      ]
+    },
+    "max_cost_usd_per_1k_requests": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

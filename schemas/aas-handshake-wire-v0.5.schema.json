@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-handshake-wire-v0.5.schema.json",
+  "title": "AAS Handshake Wire Protocol",
+  "description": "Defines the wire-level protocol document served at the handshake discovery_url. Specifies nonce challenge-response, delegation token issuance, and step-up approval flows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "flows"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "Handshake wire protocol version, independent of manifest version"
+    },
+    "flows": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "agent_assertion": {
+          "$ref": "#/$defs/agentAssertionFlow"
+        },
+        "delegation_token": {
+          "$ref": "#/$defs/delegationTokenFlow"
+        },
+        "step_up_approval": {
+          "$ref": "#/$defs/stepUpApprovalFlow"
+        },
+        "revocation": {
+          "$ref": "#/$defs/revocationFlow"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "agentAssertionFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce_endpoint",
+        "nonce_algorithm",
+        "proof_format"
+      ],
+      "properties": {
+        "nonce_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to obtain a nonce challenge"
+        },
+        "nonce_algorithm": {
+          "type": "string",
+          "enum": [
+            "ed25519",
+            "es256"
+          ],
+          "description": "Asymmetric signing algorithm for nonce proof"
+        },
+        "nonce_ttl_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 60,
+          "description": "Time-to-live for issued nonce challenges"
+        },
+        "proof_format": {
+          "type": "string",
+          "enum": [
+            "jws-compact",
+            "raw-signature"
+          ],
+          "description": "Encoding format for the signed nonce proof"
+        }
+      }
+    },
+    "delegationTokenFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token_endpoint",
+        "token_format",
+        "required_claims"
+      ],
+      "properties": {
+        "token_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to request a delegation token"
+        },
+        "token_format": {
+          "type": "string",
+          "enum": [
+            "jwt",
+            "opaque"
+          ],
+          "description": "Token encoding format. MUST be 'jwt' at operational+ conformance."
+        },
+        "required_claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "JWT claim names that MUST be present in issued tokens"
+        },
+        "max_delegation_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "default": 1,
+          "description": "Maximum chain depth for re-delegation (A->B->C = depth 2)"
+        },
+        "jwks_uri": {
+          "type": "string",
+          "format": "uri",
+          "description": "JSON Web Key Set endpoint for token verification. REQUIRED when token_format is 'jwt'."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "token_format": {
+                "const": "jwt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "jwks_uri"
+            ]
+          }
+        }
+      ]
+    },
+    "stepUpApprovalFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_endpoint",
+        "callback_mechanism"
+      ],
+      "properties": {
+        "approval_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to request step-up approval for high-risk operations"
+        },
+        "callback_mechanism": {
+          "type": "string",
+          "enum": [
+            "polling",
+            "webhook"
+          ],
+          "description": "How the agent learns the approval decision. 'polling' is REQUIRED baseline at operational; 'webhook' is RECOMMENDED at governed."
+        },
+        "polling_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "GET endpoint to poll approval status. REQUIRED when callback_mechanism is 'polling'."
+        },
+        "webhook_events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected",
+              "expired"
+            ]
+          },
+          "minItems": 1,
+          "description": "Event types delivered via webhook. REQUIRED when callback_mechanism is 'webhook'."
+        },
+        "approval_ttl_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 86400,
+          "default": 3600,
+          "description": "Time-to-live for pending approval requests"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "callback_mechanism": {
+                "const": "polling"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "polling_endpoint"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "callback_mechanism": {
+                "const": "webhook"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "webhook_events"
+            ]
+          }
+        }
+      ]
+    },
+    "revocationFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revoke_endpoint",
+        "request_body_field",
+        "success_status",
+        "not_found_status",
+        "already_revoked_status"
+      ],
+      "properties": {
+        "revoke_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "POST endpoint to revoke a token"
+        },
+        "request_body_field": {
+          "type": "string",
+          "const": "jti",
+          "description": "The JSON field name in the request body containing the token ID to revoke"
+        },
+        "success_status": {
+          "type": "integer",
+          "const": 204,
+          "description": "HTTP status code for successful revocation"
+        },
+        "not_found_status": {
+          "type": "integer",
+          "const": 404,
+          "description": "HTTP status code when token ID is not recognized"
+        },
+        "already_revoked_status": {
+          "type": "integer",
+          "const": 409,
+          "description": "HTTP status code when token is already revoked"
+        }
+      }
+    }
+  }
+}

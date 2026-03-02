@@ -1,0 +1,23 @@
+{
+  "protocol_version": "0.5",
+  "flows": {
+    "agent_assertion": {
+      "nonce_endpoint": "https://api.example.com/v1/auth/nonce",
+      "nonce_algorithm": "es256",
+      "nonce_ttl_seconds": 30,
+      "proof_format": "raw-signature"
+    },
+    "delegation_token": {
+      "token_endpoint": "https://api.example.com/v1/auth/token",
+      "token_format": "opaque",
+      "required_claims": [
+        "session_id"
+      ]
+    },
+    "step_up_approval": {
+      "approval_endpoint": "https://api.example.com/v1/auth/approve",
+      "callback_mechanism": "polling",
+      "polling_endpoint": "https://api.example.com/v1/auth/approve/status"
+    }
+  }
+}

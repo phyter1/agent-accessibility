@@ -1,0 +1,34 @@
+{
+  "protocol_version": "0.5",
+  "flows": {
+    "agent_assertion": {
+      "nonce_endpoint": "https://api.example.com/v1/auth/nonce",
+      "nonce_algorithm": "ed25519",
+      "nonce_ttl_seconds": 60,
+      "proof_format": "jws-compact"
+    },
+    "delegation_token": {
+      "token_endpoint": "https://api.example.com/v1/auth/token",
+      "token_format": "jwt",
+      "required_claims": [
+        "iss",
+        "sub",
+        "aud",
+        "exp",
+        "iat",
+        "jti",
+        "aas:scope",
+        "aas:trust_tier",
+        "aas:delegation_depth"
+      ],
+      "max_delegation_depth": 2,
+      "jwks_uri": "https://api.example.com/.well-known/jwks.json"
+    },
+    "step_up_approval": {
+      "approval_endpoint": "https://api.example.com/v1/auth/approve",
+      "callback_mechanism": "polling",
+      "polling_endpoint": "https://api.example.com/v1/auth/approve/status",
+      "approval_ttl_seconds": 3600
+    }
+  }
+}

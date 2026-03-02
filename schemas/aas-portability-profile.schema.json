@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-portability-profile.schema.json",
+  "title": "AAS Portability Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_version",
+    "minimum_interop_fields",
+    "protocol_mappings",
+    "fallback_behavior"
+  ],
+  "properties": {
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "minimum_interop_fields": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "protocol_mappings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "openapi",
+        "mcp",
+        "a2a"
+      ],
+      "properties": {
+        "openapi": {
+          "type": "boolean"
+        },
+        "mcp": {
+          "type": "boolean"
+        },
+        "a2a": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fallback_behavior": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "best_effort",
+        "degrade"
+      ]
+    },
+    "unsupported_features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

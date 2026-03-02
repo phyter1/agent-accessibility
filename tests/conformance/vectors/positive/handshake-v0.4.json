@@ -1,0 +1,14 @@
+{
+  "discovery_url": "https://api.example.com/.well-known/aas-handshake.json",
+  "nonce_challenge_required": true,
+  "supported_flows": [
+    "agent_assertion",
+    "delegation_token",
+    "step_up_approval"
+  ],
+  "token_ttl_seconds": 900,
+  "scope_binding_required": true,
+  "risk_ceiling_binding_required": true,
+  "revocation_endpoint": "https://api.example.com/v1/auth/revoke",
+  "receipt_signing": "hash_chain"
+}

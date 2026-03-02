@@ -1,0 +1,7 @@
+{
+  "success_rate_target": 1.2,
+  "p95_latency_ms": 1500,
+  "approval_wait_p95_seconds": 120,
+  "policy_false_positive_rate": 0.01,
+  "error_budget_percent": 1
+}

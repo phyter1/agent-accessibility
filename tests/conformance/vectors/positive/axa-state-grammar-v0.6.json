@@ -1,0 +1,84 @@
+{
+  "grammar_version": "1.0.0",
+  "challenge_id": "stg_test_001",
+  "seed": "conformance_seed_abc123",
+  "graph": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "transform",
+        "state": { "counter": 0, "flag": false }
+      },
+      {
+        "id": "validate_init",
+        "type": "validate",
+        "state": { "expected_counter": 0 },
+        "invariant": "counter == 0"
+      },
+      {
+        "id": "increment",
+        "type": "transform",
+        "state": { "operation": "increment", "field": "counter", "amount": 1 }
+      },
+      {
+        "id": "branch_check",
+        "type": "branch",
+        "state": { "condition_field": "counter", "threshold": 1 }
+      },
+      {
+        "id": "set_flag",
+        "type": "transform",
+        "state": { "operation": "set", "field": "flag", "value": true }
+      },
+      {
+        "id": "merge_paths",
+        "type": "merge",
+        "state": {}
+      },
+      {
+        "id": "validate_final",
+        "type": "validate",
+        "state": { "expected_flag": true },
+        "invariant": "flag == true"
+      },
+      {
+        "id": "end",
+        "type": "terminal",
+        "state": { "status": "complete" }
+      }
+    ],
+    "edges": [
+      { "from": "start", "to": "validate_init" },
+      { "from": "validate_init", "to": "increment" },
+      { "from": "increment", "to": "branch_check" },
+      { "from": "branch_check", "to": "set_flag", "condition": "counter >= 1", "weight": 0.8 },
+      { "from": "branch_check", "to": "merge_paths", "condition": "counter < 1", "weight": 0.2 },
+      { "from": "set_flag", "to": "merge_paths" },
+      { "from": "merge_paths", "to": "validate_final" },
+      { "from": "validate_final", "to": "end" }
+    ],
+    "entry_node": "start",
+    "exit_node": "end"
+  },
+  "faults": [
+    {
+      "fault_id": "fault_state_corrupt_001",
+      "type": "state_corruption",
+      "target_node": "increment",
+      "effect": { "corrupted_field": "counter", "corrupted_value": -1 },
+      "detectable": true
+    }
+  ],
+  "difficulty": {
+    "node_count": 8,
+    "edge_density": 1.0,
+    "fault_count": 1,
+    "branch_factor": 2.0
+  },
+  "time_limit_ms": 10000,
+  "expected_solution": {
+    "optimal_path": ["start", "validate_init", "increment", "branch_check", "set_flag", "merge_paths", "validate_final", "end"],
+    "detected_faults": ["fault_state_corrupt_001"],
+    "final_state_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

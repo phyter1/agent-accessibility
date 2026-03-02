@@ -1,0 +1,15 @@
+{
+  "_test_id": "AXA-C15: deprecated algorithm without deprecated_after date",
+  "supported_assurance_levels": ["A0", "A1"],
+  "minimum_assurance_level": "A0",
+  "challenge_catalog_uri": "https://api.example.com/.well-known/aas-challenge-catalog.json",
+  "canonicalization": {
+    "json_canonicalization": "rfc8785",
+    "signature_algorithms": [
+      { "algorithm": "ed25519", "status": "required" },
+      { "algorithm": "rs256", "status": "deprecated" }
+    ],
+    "hash_algorithm": "sha-256",
+    "proof_token_type": "axa+jwt"
+  }
+}

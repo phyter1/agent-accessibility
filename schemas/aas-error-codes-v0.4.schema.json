@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-error-codes-v0.4.schema.json",
+  "title": "AAS Error Codes v0.4",
+  "type": "string",
+  "enum": [
+    "INVALID_INPUT",
+    "SCHEMA_VALIDATION_FAILED",
+    "AUTHENTICATION_FAILED",
+    "AUTHORIZATION_DENIED",
+    "APPROVAL_REQUIRED",
+    "INVALID_APPROVAL",
+    "POLICY_VIOLATION",
+    "TRUST_TIER_DENIED",
+    "THREAT_MODEL_BLOCKED",
+    "PRECONDITION_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RATE_LIMITED",
+    "BUDGET_EXCEEDED",
+    "RESOURCE_NOT_FOUND",
+    "CONFLICT",
+    "UPSTREAM_UNAVAILABLE",
+    "INTERNAL_ERROR"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-handshake-profile.schema.json",
+  "title": "AAS Handshake Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "discovery_url",
+    "nonce_challenge_required",
+    "supported_flows",
+    "token_ttl_seconds",
+    "scope_binding_required",
+    "risk_ceiling_binding_required"
+  ],
+  "properties": {
+    "discovery_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "nonce_challenge_required": {
+      "type": "boolean",
+      "const": true
+    },
+    "supported_flows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "agent_assertion",
+          "delegation_token",
+          "step_up_approval"
+        ]
+      }
+    },
+    "token_ttl_seconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 86400
+    },
+    "scope_binding_required": {
+      "type": "boolean",
+      "const": true
+    },
+    "risk_ceiling_binding_required": {
+      "type": "boolean",
+      "const": true
+    },
+    "revocation_endpoint": {
+      "type": "string",
+      "format": "uri"
+    },
+    "receipt_signing": {
+      "type": "string",
+      "enum": [
+        "none",
+        "hash_chain",
+        "jws"
+      ],
+      "default": "hash_chain"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "event_id": "evt_00000002",
+  "timestamp": "2026-03-01T12:01:00Z",
+  "correlation_id": "corr_0002",
+  "actor_type": "agent",
+  "actor_id": "agent-alpha-001",
+  "operation_id": "accounts.delete",
+  "risk_tier": "high",
+  "decision": "approved",
+  "outcome": "success",
+  "event_hash": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+  "prev_event_hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+}

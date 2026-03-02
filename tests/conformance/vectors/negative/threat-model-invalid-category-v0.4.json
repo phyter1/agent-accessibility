@@ -1,0 +1,19 @@
+{
+  "model_version": "1.0.0",
+  "last_reviewed": "2026-03-01T00:00:00Z",
+  "threats": [
+    {
+      "id": "THREAT-001",
+      "category": "bad_category",
+      "severity": "high",
+      "status": "mitigated",
+      "vector": "Unknown threat category.",
+      "mitigation_controls": [
+        "schema validation"
+      ],
+      "detection_controls": [
+        "alerts"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-threat-model.schema.json",
+  "title": "AAS Threat Model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_version",
+    "last_reviewed",
+    "threats"
+  ],
+  "properties": {
+    "model_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "last_reviewed": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "threats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/threat"
+      }
+    }
+  },
+  "$defs": {
+    "threat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "severity",
+        "status",
+        "vector",
+        "mitigation_controls",
+        "detection_controls"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^THREAT-[0-9]{3,}$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "prompt_injection",
+            "tool_injection",
+            "replay",
+            "schema_poisoning",
+            "privilege_escalation",
+            "data_exfiltration",
+            "supply_chain"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "mitigated",
+            "accepted"
+          ]
+        },
+        "vector": {
+          "type": "string",
+          "minLength": 8
+        },
+        "mitigation_controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "detection_controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "owner": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "sub": "agent://acme.corp/order-processor/v2",
+  "aas:delegator_sub": "agent://acme.corp/orchestrator/v1",
+  "aas:root_sub": "agent://acme.corp/orchestrator/v1",
+  "aas:delegation_depth": 1,
+  "aas:max_delegation_depth": 5,
+  "aas:delegation_fan_out": 3,
+  "aas:max_delegation_fan_out": 20,
+  "aas:delegated_scope": ["orders:read", "orders:create"],
+  "aas:delegated_risk_ceiling": "medium",
+  "aas:delegated_assurance": "A2_delegated",
+  "aas:delegation_path": [
+    "agent://acme.corp/orchestrator/v1",
+    "agent://acme.corp/order-processor/v2"
+  ],
+  "aas:parent_assurance": "A2",
+  "aas:callback_endpoint": "https://api.acme.corp/v1/auth/delegation/callback",
+  "aas:manifest_etag": "W/\"v0.6-2026030100\"",
+  "iss": "https://api.example.com",
+  "aud": "https://api.example.com",
+  "exp": 1709341200,
+  "nbf": 1709337600,
+  "iat": 1709337600,
+  "jti": "del_a1b2c3d4e5f67890"
+}

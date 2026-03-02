@@ -1,0 +1,8 @@
+{
+  "type": "https://api.example.com/problems/unknown",
+  "title": "Unknown",
+  "status": 500,
+  "correlation_id": "req_unknown1234",
+  "retryable": false,
+  "error_code": "NOT_A_REAL_CODE"
+}

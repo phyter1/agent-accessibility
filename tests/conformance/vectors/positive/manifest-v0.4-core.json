@@ -1,0 +1,50 @@
+{
+  "standard": "AAS",
+  "version": "0.4.0",
+  "conformance_level": "core",
+  "manifest_ttl_seconds": 300,
+  "service": {
+    "name": "core-service",
+    "base_url": "https://api.example.com",
+    "environment": "dev",
+    "contact": "ops@example.com"
+  },
+  "auth": {
+    "profile": "api-key-dev-only",
+    "methods": [
+      "api_key"
+    ],
+    "scopes_supported": [
+      "tasks.read",
+      "tasks.write"
+    ]
+  },
+  "operations": [
+    {
+      "id": "tasks.create",
+      "operation_version": "1.0.0",
+      "description": "Create task",
+      "path": "/v1/tasks",
+      "method": "POST",
+      "input_schema": "https://api.example.com/schemas/v1/tasks.create.input.json",
+      "output_schema": "https://api.example.com/schemas/v1/tasks.create.output.json",
+      "idempotent": true,
+      "risk_tier": "low",
+      "requires_human_approval": false
+    }
+  ],
+  "handshake": {
+    "discovery_url": "https://api.example.com/.well-known/aas-handshake.json",
+    "nonce_challenge_required": true,
+    "supported_flows": [
+      "agent_assertion",
+      "delegation_token",
+      "step_up_approval"
+    ],
+    "token_ttl_seconds": 900,
+    "scope_binding_required": true,
+    "risk_ceiling_binding_required": true,
+    "revocation_endpoint": "https://api.example.com/v1/auth/revoke",
+    "receipt_signing": "hash_chain"
+  }
+}

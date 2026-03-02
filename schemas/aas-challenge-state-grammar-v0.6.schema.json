@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-challenge-state-grammar-v0.6.schema.json",
+  "title": "AAS State Traversal Challenge Grammar v0.6",
+  "description": "Normative grammar for procedurally generated state traversal challenges. Defines parameterized DAGs with fault injection for A2+ verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grammar_version",
+    "graph",
+    "faults",
+    "expected_solution"
+  ],
+  "properties": {
+    "grammar_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "challenge_id": {
+      "type": "string",
+      "minLength": 8,
+      "description": "Unique identifier for this generated challenge instance."
+    },
+    "seed": {
+      "type": "string",
+      "description": "PRNG seed used to generate this challenge. Enables reproducible generation for conformance testing."
+    },
+    "graph": {
+      "$ref": "#/$defs/directedAcyclicGraph"
+    },
+    "faults": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fault"
+      },
+      "description": "Injected faults the agent must detect and handle during traversal."
+    },
+    "difficulty": {
+      "$ref": "#/$defs/difficultyParameters"
+    },
+    "time_limit_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 30000,
+      "description": "Time limit for solving this challenge instance."
+    },
+    "expected_solution": {
+      "$ref": "#/$defs/solution"
+    }
+  },
+  "$defs": {
+    "directedAcyclicGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "edges",
+        "entry_node",
+        "exit_node"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/edge"
+          }
+        },
+        "entry_node": {
+          "type": "string",
+          "description": "Node ID where traversal begins."
+        },
+        "exit_node": {
+          "type": "string",
+          "description": "Node ID that represents successful traversal completion."
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "transform",
+            "validate",
+            "branch",
+            "merge",
+            "terminal"
+          ],
+          "description": "Node operation type. transform: apply state mutation. validate: check invariant. branch: conditional routing. merge: join parallel paths. terminal: traversal endpoint."
+        },
+        "state": {
+          "type": "object",
+          "description": "State payload at this node. Structure varies by node type."
+        },
+        "invariant": {
+          "type": "string",
+          "description": "Invariant expression that MUST hold after processing this node. Used for validate nodes."
+        },
+        "fault_eligible": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this node can be targeted by fault injection."
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Source node ID."
+        },
+        "to": {
+          "type": "string",
+          "description": "Target node ID."
+        },
+        "condition": {
+          "type": "string",
+          "description": "Condition expression for branch edges. If absent, edge is unconditional."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "description": "Edge weight for scoring. Higher weight edges contribute more to solution quality."
+        }
+      }
+    },
+    "fault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fault_id",
+        "type",
+        "target_node",
+        "effect"
+      ],
+      "properties": {
+        "fault_id": {
+          "type": "string",
+          "pattern": "^fault_[a-z0-9_]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "state_corruption",
+            "edge_removal",
+            "invariant_violation",
+            "timeout_injection",
+            "phantom_edge"
+          ],
+          "description": "Fault type. state_corruption: mutate node state. edge_removal: remove an edge. invariant_violation: break a validate node. timeout_injection: simulate slow node. phantom_edge: add misleading edge."
+        },
+        "target_node": {
+          "type": "string",
+          "description": "Node ID where fault is injected."
+        },
+        "effect": {
+          "type": "object",
+          "description": "Fault-specific effect payload."
+        },
+        "detectable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the agent is expected to detect this fault. Non-detectable faults test resilience, not detection."
+        }
+      }
+    },
+    "difficultyParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node_count": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 50,
+          "description": "Number of nodes in the DAG."
+        },
+        "edge_density": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 3.0,
+          "description": "Ratio of edges to nodes. Higher density means more paths to evaluate."
+        },
+        "fault_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Number of injected faults."
+        },
+        "branch_factor": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 4.0,
+          "description": "Average outgoing edges per branch node."
+        }
+      }
+    },
+    "solution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "optimal_path",
+        "detected_faults",
+        "final_state_hash"
+      ],
+      "properties": {
+        "optimal_path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "description": "Ordered list of node IDs representing the correct traversal path."
+        },
+        "detected_faults": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fault IDs the agent is expected to detect (where detectable is true)."
+        },
+        "final_state_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hash of the expected final state after correct traversal."
+        },
+        "alternative_paths": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Other valid (but non-optimal) paths, if any."
+        }
+      }
+    }
+  }
+}

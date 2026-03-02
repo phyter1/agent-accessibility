@@ -1,0 +1,20 @@
+{
+  "_test_id": "AXA-D04/D09: delegation path contains cycle (duplicate agent ID)",
+  "sub": "agent://acme.corp/orchestrator/v1",
+  "aas:delegator_sub": "agent://acme.corp/worker/v1",
+  "aas:root_sub": "agent://acme.corp/orchestrator/v1",
+  "aas:delegation_depth": 3,
+  "aas:max_delegation_depth": 5,
+  "aas:delegation_fan_out": 1,
+  "aas:max_delegation_fan_out": 20,
+  "aas:delegated_scope": ["orders:read"],
+  "aas:delegated_risk_ceiling": "low",
+  "aas:delegated_assurance": "A1_delegated",
+  "aas:delegation_path": [
+    "agent://acme.corp/orchestrator/v1",
+    "agent://acme.corp/worker/v1",
+    "agent://acme.corp/sub-worker/v1",
+    "agent://acme.corp/orchestrator/v1"
+  ],
+  "_note": "Delegation path contains a cycle: orchestrator appears at depth 0 and depth 3. uniqueItems constraint on delegation_path MUST reject this."
+}

@@ -1,0 +1,9 @@
+{
+  "type": "https://api.example.com/problems/budget-exceeded",
+  "title": "Budget Exceeded",
+  "status": 403,
+  "detail": "Request exceeds token budget for current trust tier.",
+  "correlation_id": "req_budget1234",
+  "retryable": false,
+  "error_code": "BUDGET_EXCEEDED"
+}

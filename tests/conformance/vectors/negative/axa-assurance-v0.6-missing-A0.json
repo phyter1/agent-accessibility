@@ -1,0 +1,14 @@
+{
+  "_test_id": "AXA-C: A0 MUST be in supported_assurance_levels",
+  "supported_assurance_levels": ["A1", "A2"],
+  "minimum_assurance_level": "A1",
+  "challenge_catalog_uri": "https://api.example.com/.well-known/aas-challenge-catalog.json",
+  "canonicalization": {
+    "json_canonicalization": "rfc8785",
+    "signature_algorithms": [
+      { "algorithm": "ed25519", "status": "required" }
+    ],
+    "hash_algorithm": "sha-256",
+    "proof_token_type": "axa+jwt"
+  }
+}

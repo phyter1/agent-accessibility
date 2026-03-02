@@ -1,0 +1,13 @@
+{
+  "event_id": "evt_00000003",
+  "timestamp": "2026-03-01T12:02:00Z",
+  "correlation_id": "corr_0003",
+  "actor_type": "service",
+  "actor_id": "svc-payments",
+  "operation_id": "payments.refund",
+  "risk_tier": "medium",
+  "decision": "executed",
+  "outcome": "failure",
+  "event_hash": "ZZZZ_not_hex_at_all_ZZZZ_not_hex_at_all_ZZZZ_not_hex_at_all_ZZ",
+  "prev_event_hash": "genesis"
+}

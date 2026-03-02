@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-agent-assurance-v0.6.schema.json",
+  "title": "AAS Agent Execution Assurance (AXA) Profile v0.6",
+  "description": "Defines the AXA profile for an AAS-compliant service: assurance levels, challenge requirements, behavioral policy, rechallenge policy, and intent source configuration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "supported_assurance_levels",
+    "minimum_assurance_level",
+    "challenge_catalog_uri",
+    "canonicalization"
+  ],
+  "properties": {
+    "supported_assurance_levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A3_partial"
+        ]
+      },
+      "uniqueItems": true,
+      "description": "Assurance levels this provider supports. A0 MUST always be included."
+    },
+    "minimum_assurance_level": {
+      "type": "string",
+      "enum": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "description": "Lowest assurance level the provider will accept for any operation."
+    },
+    "challenge_catalog_uri": {
+      "type": "string",
+      "format": "uri",
+      "description": "URI to the provider's challenge catalog document."
+    },
+    "challenge_catalog_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semver version of the challenge catalog."
+    },
+    "canonicalization": {
+      "$ref": "#/$defs/canonicalizationProfile"
+    },
+    "assurance_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-level requirements. Keys are assurance levels.",
+      "properties": {
+        "A0": { "$ref": "#/$defs/assuranceLevelRequirement" },
+        "A1": { "$ref": "#/$defs/assuranceLevelRequirement" },
+        "A2": { "$ref": "#/$defs/assuranceLevelRequirement" },
+        "A3": { "$ref": "#/$defs/assuranceLevelRequirement" },
+        "A3_partial": { "$ref": "#/$defs/assuranceLevelRequirement" }
+      }
+    },
+    "behavioral_policy": {
+      "$ref": "#/$defs/behavioralPolicy"
+    },
+    "rechallenge_policy": {
+      "$ref": "#/$defs/rechallengePolicy"
+    },
+    "delegation_policy": {
+      "$ref": "#/$defs/delegationPolicy"
+    },
+    "degradation_policy": {
+      "$ref": "#/$defs/degradationPolicy"
+    },
+    "intent_source_required": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, agents MUST declare intent_source at session initiation. RECOMMENDED true at A2+."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "supported_assurance_levels": {
+            "not": {
+              "contains": {
+                "const": "A0"
+              }
+            }
+          }
+        }
+      },
+      "then": false,
+      "description": "A0 MUST always be in supported_assurance_levels."
+    }
+  ],
+  "$defs": {
+    "assuranceLevelRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity_proof",
+        "challenge_required",
+        "behavioral_monitoring",
+        "attestation_required"
+      ],
+      "properties": {
+        "identity_proof": {
+          "type": "string",
+          "enum": [
+            "signed_nonce",
+            "signed_nonce_and_challenge",
+            "signed_nonce_and_challenge_and_attestation"
+          ],
+          "description": "What the agent must provide to achieve this level."
+        },
+        "challenge_required": {
+          "type": "boolean",
+          "description": "Whether computational challenges are required at this level."
+        },
+        "required_challenge_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Challenge types REQUIRED at this level (from challenge catalog)."
+        },
+        "behavioral_monitoring": {
+          "type": "boolean",
+          "description": "Whether continuous behavioral scoring is active at this level."
+        },
+        "attestation_required": {
+          "type": "boolean",
+          "description": "Whether TEE/SPIFFE attestation is required at this level."
+        },
+        "attestation_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "tee_intel_tdx",
+              "tee_nvidia_cc",
+              "spiffe_svid",
+              "tpm_attestation"
+            ]
+          },
+          "description": "Accepted attestation evidence types. REQUIRED when attestation_required is true."
+        },
+        "max_token_ttl_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 86400,
+          "description": "Maximum token TTL at this assurance level."
+        },
+        "risk_ceiling": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Maximum risk tier accessible at this assurance level."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "attestation_required": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attestation_types"
+            ]
+          }
+        }
+      ]
+    },
+    "behavioralPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scoring_dimensions",
+        "confidence_thresholds"
+      ],
+      "properties": {
+        "scoring_dimensions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/scoringDimension"
+          },
+          "description": "2D behavioral confidence model. MUST contain exactly session_authenticity and autonomous_operation."
+        },
+        "signals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/behavioralSignal"
+          },
+          "description": "Behavioral signals monitored. Signal weights are provider-internal and MUST NOT be published."
+        },
+        "confidence_thresholds": {
+          "$ref": "#/$defs/confidenceThresholds"
+        },
+        "micro_challenge_enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether micro-challenges are used at high-risk decision points."
+        }
+      }
+    },
+    "scoringDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension",
+        "range_min",
+        "range_max"
+      ],
+      "properties": {
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "session_authenticity",
+            "autonomous_operation"
+          ]
+        },
+        "range_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normative minimum of scoring range."
+        },
+        "range_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normative maximum of scoring range."
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "behavioralSignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signal_id",
+        "dimension",
+        "category"
+      ],
+      "properties": {
+        "signal_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "session_authenticity",
+            "autonomous_operation"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "timing_coherence",
+            "correction_density",
+            "intent_coherence",
+            "tool_use_naturalness",
+            "error_recovery"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "confidenceThresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "high",
+        "medium",
+        "low",
+        "critical"
+      ],
+      "properties": {
+        "high": {
+          "$ref": "#/$defs/thresholdAction"
+        },
+        "medium": {
+          "$ref": "#/$defs/thresholdAction"
+        },
+        "low": {
+          "$ref": "#/$defs/thresholdAction"
+        },
+        "critical": {
+          "$ref": "#/$defs/thresholdAction"
+        }
+      }
+    },
+    "thresholdAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_score",
+        "action"
+      ],
+      "properties": {
+        "min_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "continue",
+            "log_and_continue",
+            "rechallenge",
+            "degrade_assurance",
+            "terminate_session"
+          ]
+        }
+      }
+    },
+    "rechallengePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "triggers",
+        "grace_window_ms"
+      ],
+      "properties": {
+        "triggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "confidence_drop",
+              "risk_escalation",
+              "token_refresh",
+              "periodic"
+            ]
+          }
+        },
+        "grace_window_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 10000,
+          "default": 5000,
+          "description": "Grace period for in-flight requests when rechallenge is triggered."
+        },
+        "periodic_interval_seconds": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 86400,
+          "description": "Interval for periodic rechallenge. REQUIRED when triggers includes 'periodic'."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "triggers": {
+                "contains": {
+                  "const": "periodic"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "periodic_interval_seconds"
+            ]
+          }
+        }
+      ]
+    },
+    "delegationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_delegation_depth",
+        "max_delegation_fan_out"
+      ],
+      "properties": {
+        "max_delegation_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 5,
+          "description": "Maximum delegation chain depth. Default 5, hard cap 10."
+        },
+        "max_delegation_fan_out": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "description": "Maximum concurrent delegated sessions from root. Default 20, hard cap 100."
+        },
+        "callback_verification": {
+          "type": "string",
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ],
+          "default": "optional",
+          "description": "Whether delegation callback verification is required. SHOULD be 'required' at governed level."
+        },
+        "rechallenge_on_risk_escalation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether delegated sessions require fresh challenge on risk escalation."
+        }
+      }
+    },
+    "degradationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on_challenge_infra_failure",
+        "on_attestation_infra_failure"
+      ],
+      "properties": {
+        "on_challenge_infra_failure": {
+          "type": "string",
+          "enum": [
+            "reject",
+            "degrade_to_A0",
+            "degrade_to_A1",
+            "grace_period"
+          ],
+          "description": "Action when challenge infrastructure is unavailable."
+        },
+        "on_attestation_infra_failure": {
+          "type": "string",
+          "enum": [
+            "reject",
+            "degrade_to_A2",
+            "grace_period"
+          ],
+          "description": "Action when attestation infrastructure is unavailable."
+        },
+        "grace_period_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 3600,
+          "description": "Duration of grace period before hard rejection. REQUIRED when any degradation action is 'grace_period'."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "on_challenge_infra_failure": {
+                    "const": "grace_period"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "on_attestation_infra_failure": {
+                    "const": "grace_period"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "grace_period_seconds"
+            ]
+          }
+        }
+      ]
+    },
+    "canonicalizationProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "json_canonicalization",
+        "signature_algorithms",
+        "hash_algorithm"
+      ],
+      "properties": {
+        "json_canonicalization": {
+          "type": "string",
+          "const": "rfc8785",
+          "description": "JSON canonicalization scheme. MUST be RFC 8785 (JCS)."
+        },
+        "signature_algorithms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/algorithmEntry"
+          },
+          "description": "Supported signature algorithms. Ed25519 MUST be included."
+        },
+        "hash_algorithm": {
+          "type": "string",
+          "enum": [
+            "sha-256",
+            "sha-384"
+          ],
+          "default": "sha-256",
+          "description": "Hash algorithm for transcript digests. SHA-256 is REQUIRED to implement."
+        },
+        "proof_token_type": {
+          "type": "string",
+          "const": "axa+jwt",
+          "description": "JOSE typ header value for AXA proof tokens."
+        }
+      }
+    },
+    "algorithmEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "status"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": [
+            "ed25519",
+            "es256",
+            "rs256"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "required",
+            "recommended",
+            "deprecated",
+            "prohibited"
+          ]
+        },
+        "deprecated_after": {
+          "type": "string",
+          "format": "date",
+          "description": "Date after which this algorithm MUST NOT be used. REQUIRED when status is 'deprecated'."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "deprecated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "deprecated_after"
+            ]
+          }
+        }
+      ]
+    },
+    "intentSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "origin"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "autonomous",
+            "delegated",
+            "human_directed"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "internal_policy",
+            "task_queue",
+            "operator_directive"
+          ]
+        },
+        "operator_id": {
+          "type": "string",
+          "description": "Registered operator identity responsible for this agent."
+        }
+      }
+    }
+  }
+}

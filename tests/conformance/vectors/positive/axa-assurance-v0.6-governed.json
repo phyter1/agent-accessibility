@@ -1,0 +1,151 @@
+{
+  "supported_assurance_levels": ["A0", "A1", "A2", "A3", "A3_partial"],
+  "minimum_assurance_level": "A2",
+  "challenge_catalog_uri": "https://api.example.com/.well-known/aas-challenge-catalog.json",
+  "challenge_catalog_version": "1.0.0",
+  "canonicalization": {
+    "json_canonicalization": "rfc8785",
+    "signature_algorithms": [
+      {
+        "algorithm": "ed25519",
+        "status": "required"
+      },
+      {
+        "algorithm": "es256",
+        "status": "recommended"
+      },
+      {
+        "algorithm": "rs256",
+        "status": "deprecated",
+        "deprecated_after": "2027-09-01"
+      }
+    ],
+    "hash_algorithm": "sha-256",
+    "proof_token_type": "axa+jwt"
+  },
+  "assurance_requirements": {
+    "A0": {
+      "identity_proof": "signed_nonce",
+      "challenge_required": false,
+      "behavioral_monitoring": false,
+      "attestation_required": false,
+      "max_token_ttl_seconds": 3600,
+      "risk_ceiling": "low"
+    },
+    "A1": {
+      "identity_proof": "signed_nonce_and_challenge",
+      "challenge_required": true,
+      "required_challenge_types": ["compute_chain", "schema_transform"],
+      "behavioral_monitoring": false,
+      "attestation_required": false,
+      "max_token_ttl_seconds": 1800,
+      "risk_ceiling": "low"
+    },
+    "A2": {
+      "identity_proof": "signed_nonce_and_challenge",
+      "challenge_required": true,
+      "required_challenge_types": ["compute_chain", "schema_transform", "state_traversal"],
+      "behavioral_monitoring": true,
+      "attestation_required": false,
+      "max_token_ttl_seconds": 900,
+      "risk_ceiling": "medium"
+    },
+    "A3": {
+      "identity_proof": "signed_nonce_and_challenge_and_attestation",
+      "challenge_required": true,
+      "required_challenge_types": ["compute_chain", "schema_transform", "state_traversal"],
+      "behavioral_monitoring": true,
+      "attestation_required": true,
+      "attestation_types": ["tee_intel_tdx", "spiffe_svid"],
+      "max_token_ttl_seconds": 600,
+      "risk_ceiling": "high"
+    },
+    "A3_partial": {
+      "identity_proof": "signed_nonce_and_challenge_and_attestation",
+      "challenge_required": true,
+      "required_challenge_types": ["compute_chain", "schema_transform", "state_traversal"],
+      "behavioral_monitoring": true,
+      "attestation_required": true,
+      "attestation_types": ["tpm_attestation"],
+      "max_token_ttl_seconds": 600,
+      "risk_ceiling": "medium"
+    }
+  },
+  "behavioral_policy": {
+    "scoring_dimensions": [
+      {
+        "dimension": "session_authenticity",
+        "range_min": 0,
+        "range_max": 1
+      },
+      {
+        "dimension": "autonomous_operation",
+        "range_min": 0,
+        "range_max": 1
+      }
+    ],
+    "signals": [
+      {
+        "signal_id": "timing_coherence_001",
+        "dimension": "session_authenticity",
+        "category": "timing_coherence"
+      },
+      {
+        "signal_id": "correction_density_001",
+        "dimension": "session_authenticity",
+        "category": "correction_density"
+      },
+      {
+        "signal_id": "intent_coherence_001",
+        "dimension": "autonomous_operation",
+        "category": "intent_coherence"
+      },
+      {
+        "signal_id": "tool_use_001",
+        "dimension": "autonomous_operation",
+        "category": "tool_use_naturalness"
+      },
+      {
+        "signal_id": "error_recovery_001",
+        "dimension": "autonomous_operation",
+        "category": "error_recovery"
+      }
+    ],
+    "confidence_thresholds": {
+      "high": {
+        "min_score": 0.85,
+        "action": "continue"
+      },
+      "medium": {
+        "min_score": 0.6,
+        "action": "log_and_continue"
+      },
+      "low": {
+        "min_score": 0.35,
+        "action": "rechallenge"
+      },
+      "critical": {
+        "min_score": 0.0,
+        "action": "terminate_session"
+      }
+    },
+    "micro_challenge_enabled": true
+  },
+  "rechallenge_policy": {
+    "triggers": ["confidence_drop", "risk_escalation", "periodic"],
+    "grace_window_ms": 3000,
+    "periodic_interval_seconds": 3600
+  },
+  "delegation_policy": {
+    "max_delegation_depth": 5,
+    "max_delegation_fan_out": 20,
+    "callback_verification": "required",
+    "rechallenge_on_risk_escalation": true
+  },
+  "degradation_policy": {
+    "on_challenge_infra_failure": "grace_period",
+    "on_attestation_infra_failure": "degrade_to_A2",
+    "grace_period_seconds": 300
+  },
+  "intent_source_required": true
+}

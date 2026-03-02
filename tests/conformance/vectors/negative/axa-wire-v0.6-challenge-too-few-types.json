@@ -1,0 +1,12 @@
+{
+  "_test_id": "AXA-C09: MVCS requires at least compute_chain + schema_transform (2 types minimum)",
+  "protocol_version": "2.0",
+  "flows": {
+    "axa_challenge": {
+      "challenge_endpoint": "https://api.example.com/v1/auth/challenge",
+      "verify_endpoint": "https://api.example.com/v1/auth/challenge/verify",
+      "supported_challenge_types": ["compute_chain"],
+      "challenge_ttl_seconds": 60
+    }
+  }
+}

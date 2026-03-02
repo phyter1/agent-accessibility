@@ -1,0 +1,18 @@
+{
+  "allowed": [
+    ["submitted", "working"],
+    ["working", "awaiting_approval"],
+    ["awaiting_approval", "working"],
+    ["working", "completed"],
+    ["working", "failed"],
+    ["working", "canceled"],
+    ["input_required", "working"]
+  ],
+  "forbidden": [
+    ["submitted", "completed"],
+    ["completed", "working"],
+    ["failed", "working"],
+    ["canceled", "working"],
+    ["awaiting_approval", "completed"]
+  ]
+}

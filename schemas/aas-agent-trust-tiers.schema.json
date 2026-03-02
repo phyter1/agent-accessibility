@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-agent-trust-tiers.schema.json",
+  "title": "AAS Agent Trust Tiers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "unknown",
+    "verified",
+    "internal"
+  ],
+  "properties": {
+    "unknown": {
+      "$ref": "#/$defs/unknownTier"
+    },
+    "verified": {
+      "$ref": "#/$defs/tier"
+    },
+    "internal": {
+      "$ref": "#/$defs/tier"
+    }
+  },
+  "$defs": {
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_risk_tier",
+        "max_requests_per_minute",
+        "required_assurance"
+      ],
+      "properties": {
+        "max_risk_tier": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "max_requests_per_minute": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_assurance": {
+          "type": "string",
+          "enum": [
+            "anonymous",
+            "verified_identity",
+            "enterprise_attested"
+          ]
+        }
+      }
+    },
+    "unknownTier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_risk_tier",
+        "max_requests_per_minute",
+        "required_assurance"
+      ],
+      "properties": {
+        "max_risk_tier": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium"
+          ]
+        },
+        "max_requests_per_minute": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_assurance": {
+          "type": "string",
+          "const": "anonymous"
+        }
+      }
+    }
+  }
+}

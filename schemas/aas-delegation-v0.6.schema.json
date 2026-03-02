@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-delegation-v0.6.schema.json",
+  "title": "AAS Delegation Token v0.6",
+  "description": "Defines the delegation token structure for AXA sub-agent delegation: scope restriction, depth/fan-out tracking, callback verification, and cycle detection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sub",
+    "aas:delegator_sub",
+    "aas:root_sub",
+    "aas:delegation_depth",
+    "aas:max_delegation_depth",
+    "aas:delegation_fan_out",
+    "aas:max_delegation_fan_out",
+    "aas:delegated_scope",
+    "aas:delegated_risk_ceiling",
+    "aas:delegation_path",
+    "aas:delegated_assurance"
+  ],
+  "properties": {
+    "sub": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Immediate caller (the sub-agent presenting this token)."
+    },
+    "aas:delegator_sub": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Parent agent identity that issued the delegation."
+    },
+    "aas:root_sub": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Root orchestrator identity at the top of the delegation chain."
+    },
+    "aas:delegation_depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Current depth in delegation chain. Root agent is depth 0, first delegate is depth 1."
+    },
+    "aas:max_delegation_depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 5,
+      "description": "Provider-enforced maximum delegation depth. Default 5, hard cap 10."
+    },
+    "aas:delegation_fan_out": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Current count of active delegated sessions from root."
+    },
+    "aas:max_delegation_fan_out": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "Provider-enforced ceiling on concurrent delegated sessions. Default 20, hard cap 100."
+    },
+    "aas:delegated_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Scopes delegated to this agent. MUST be a subset of the parent's scope."
+    },
+    "aas:delegated_risk_ceiling": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "Maximum risk tier for delegated operations. MUST NOT exceed parent's risk ceiling."
+    },
+    "aas:delegated_assurance": {
+      "type": "string",
+      "enum": [
+        "A0_delegated",
+        "A1_delegated",
+        "A2_delegated",
+        "A3_delegated"
+      ],
+      "description": "Assurance level of the delegated session. Suffixed with _delegated to distinguish from direct assurance."
+    },
+    "aas:delegation_path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Ordered list of agent IDs in the delegation chain. MUST have no duplicates (cycle detection). First element is root, last is current delegate."
+    },
+    "aas:parent_assurance": {
+      "type": "string",
+      "enum": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A3_partial"
+      ],
+      "description": "Assurance level of the delegating parent."
+    },
+    "aas:callback_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Endpoint on the orchestrator for delegation verification callbacks. REQUIRED at governed level when callback_verification is 'required'."
+    },
+    "aas:manifest_etag": {
+      "type": "string",
+      "description": "Etag of the manifest the root agent was operating against. Used to detect stale discovery."
+    },
+    "iss": {
+      "type": "string",
+      "description": "Token issuer (the provider)."
+    },
+    "aud": {
+      "type": "string",
+      "description": "Token audience (the provider service)."
+    },
+    "exp": {
+      "type": "integer",
+      "description": "Token expiration (Unix timestamp). MUST NOT exceed parent token's exp."
+    },
+    "nbf": {
+      "type": "integer",
+      "description": "Token not-before (Unix timestamp). MUST equal or precede iat."
+    },
+    "iat": {
+      "type": "integer",
+      "description": "Token issued-at (Unix timestamp)."
+    },
+    "jti": {
+      "type": "string",
+      "minLength": 8,
+      "description": "Unique token identifier for replay detection."
+    }
+  },
+  "allOf": [
+    {
+      "description": "Delegation depth MUST NOT exceed max delegation depth.",
+      "not": {
+        "required": [
+          "aas:delegation_depth",
+          "aas:max_delegation_depth"
+        ],
+        "properties": {
+          "aas:delegation_depth": {
+            "minimum": 11
+          }
+        }
+      }
+    }
+  ]
+}

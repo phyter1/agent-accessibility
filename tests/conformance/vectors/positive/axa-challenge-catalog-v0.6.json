@@ -1,0 +1,129 @@
+{
+  "catalog_version": "1.0.0",
+  "published_at": "2026-03-01T00:00:00Z",
+  "challenge_types": [
+    {
+      "type_id": "compute_chain",
+      "version": "1.0.0",
+      "lifecycle": "stable",
+      "minimum_assurance_level": "A1",
+      "mvcs_required": true,
+      "description": "SHA-256 hash chain with HMAC derivation. Agent must compute a chain of N hashes starting from a seed, applying HMAC at specified intervals.",
+      "time_limit_ms": 5000,
+      "params_schema_uri": "https://aas.dev/schemas/challenges/compute-chain-params.json",
+      "difficulty": {
+        "parameters": [
+          {
+            "name": "chain_length",
+            "type": "integer",
+            "description": "Number of hash iterations",
+            "minimum": 100,
+            "maximum": 100000
+          },
+          {
+            "name": "hmac_interval",
+            "type": "integer",
+            "description": "Apply HMAC every N iterations",
+            "minimum": 10,
+            "maximum": 1000
+          }
+        ],
+        "normative_ranges": {
+          "A1": {
+            "chain_length": { "min": 1000, "max": 10000 },
+            "hmac_interval": { "min": 100, "max": 500 }
+          },
+          "A2": {
+            "chain_length": { "min": 5000, "max": 50000 },
+            "hmac_interval": { "min": 50, "max": 200 }
+          }
+        }
+      }
+    },
+    {
+      "type_id": "schema_transform",
+      "version": "1.0.0",
+      "lifecycle": "stable",
+      "minimum_assurance_level": "A1",
+      "mvcs_required": true,
+      "description": "JSON filter, sort, project, and encode operations. Agent must apply a sequence of transformations to input data and produce the correct output.",
+      "time_limit_ms": 3000,
+      "params_schema_uri": "https://aas.dev/schemas/challenges/schema-transform-params.json",
+      "difficulty": {
+        "parameters": [
+          {
+            "name": "transform_steps",
+            "type": "integer",
+            "description": "Number of sequential transformations",
+            "minimum": 2,
+            "maximum": 20
+          },
+          {
+            "name": "input_complexity",
+            "type": "integer",
+            "description": "Number of fields in input object",
+            "minimum": 5,
+            "maximum": 100
+          }
+        ],
+        "normative_ranges": {
+          "A1": {
+            "transform_steps": { "min": 3, "max": 8 },
+            "input_complexity": { "min": 10, "max": 30 }
+          },
+          "A2": {
+            "transform_steps": { "min": 5, "max": 15 },
+            "input_complexity": { "min": 20, "max": 60 }
+          }
+        }
+      }
+    },
+    {
+      "type_id": "state_traversal",
+      "version": "1.0.0",
+      "lifecycle": "stable",
+      "minimum_assurance_level": "A2",
+      "mvcs_required": true,
+      "description": "Procedurally generated DAG with fault injection. Agent must find optimal path, detect injected faults, and produce correct final state hash.",
+      "time_limit_ms": 10000,
+      "params_schema_uri": "https://aas.dev/schemas/aas-challenge-state-grammar-v0.6.schema.json",
+      "difficulty": {
+        "parameters": [
+          {
+            "name": "node_count",
+            "type": "integer",
+            "description": "Number of nodes in the DAG",
+            "minimum": 3,
+            "maximum": 50
+          },
+          {
+            "name": "edge_density",
+            "type": "number",
+            "description": "Ratio of edges to nodes",
+            "minimum": 1.0,
+            "maximum": 3.0
+          },
+          {
+            "name": "fault_count",
+            "type": "integer",
+            "description": "Number of injected faults",
+            "minimum": 0,
+            "maximum": 10
+          }
+        ],
+        "normative_ranges": {
+          "A2": {
+            "node_count": { "min": 8, "max": 15 },
+            "edge_density": { "min": 1.2, "max": 1.8 },
+            "fault_count": { "min": 1, "max": 3 }
+          },
+          "A3": {
+            "node_count": { "min": 12, "max": 25 },
+            "edge_density": { "min": 1.5, "max": 2.5 },
+            "fault_count": { "min": 2, "max": 5 }
+          }
+        }
+      }
+    }
+  ]
+}

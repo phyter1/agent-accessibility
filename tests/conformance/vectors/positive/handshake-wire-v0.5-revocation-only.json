@@ -1,0 +1,12 @@
+{
+  "protocol_version": "0.5",
+  "flows": {
+    "revocation": {
+      "revoke_endpoint": "https://api.example.com/v1/auth/revoke",
+      "request_body_field": "jti",
+      "success_status": 204,
+      "not_found_status": 404,
+      "already_revoked_status": 409
+    }
+  }
+}

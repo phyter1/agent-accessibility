@@ -1,0 +1,22 @@
+{
+  "_test_id": "AXA-C: attestation_required true without attestation_types",
+  "supported_assurance_levels": ["A0", "A3"],
+  "minimum_assurance_level": "A0",
+  "challenge_catalog_uri": "https://api.example.com/.well-known/aas-challenge-catalog.json",
+  "canonicalization": {
+    "json_canonicalization": "rfc8785",
+    "signature_algorithms": [
+      { "algorithm": "ed25519", "status": "required" }
+    ],
+    "hash_algorithm": "sha-256",
+    "proof_token_type": "axa+jwt"
+  },
+  "assurance_requirements": {
+    "A3": {
+      "identity_proof": "signed_nonce_and_challenge_and_attestation",
+      "challenge_required": true,
+      "behavioral_monitoring": true,
+      "attestation_required": true
+    }
+  }
+}

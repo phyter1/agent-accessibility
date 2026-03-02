@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-audit-event-v0.6.schema.json",
+  "title": "AAS Audit Event v0.6",
+  "description": "Extends the base audit event schema with AXA-specific event types: rechallenge, behavioral confidence changes, delegation verification, and challenge transcript linking.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "timestamp",
+    "correlation_id",
+    "actor_type",
+    "actor_id",
+    "event_type",
+    "outcome",
+    "event_hash",
+    "prev_event_hash"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "actor_type": {
+      "type": "string",
+      "enum": [
+        "agent",
+        "service",
+        "human",
+        "delegated_agent"
+      ]
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "operation_proposed",
+        "operation_approved",
+        "operation_rejected",
+        "operation_blocked",
+        "operation_executed",
+        "operation_rolled_back",
+        "axa_challenge_issued",
+        "axa_challenge_passed",
+        "axa_challenge_failed",
+        "axa_rechallenge_triggered",
+        "axa_rechallenge_passed",
+        "axa_rechallenge_failed",
+        "axa_confidence_degraded",
+        "axa_confidence_restored",
+        "axa_session_terminated",
+        "axa_attestation_verified",
+        "axa_attestation_rejected",
+        "axa_delegation_created",
+        "axa_delegation_callback_verified",
+        "axa_delegation_callback_denied",
+        "axa_delegation_revoked",
+        "axa_micro_challenge_issued",
+        "axa_micro_challenge_passed",
+        "axa_micro_challenge_failed"
+      ]
+    },
+    "operation_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$",
+      "description": "Operation that triggered this event. REQUIRED for operation_* events."
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "approved",
+        "rejected",
+        "blocked",
+        "executed",
+        "rolled_back"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "success",
+        "failure",
+        "pending"
+      ]
+    },
+    "approver_id": {
+      "type": "string"
+    },
+    "event_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "prev_event_hash": {
+      "type": "string",
+      "pattern": "^(genesis|[a-f0-9]{64})$"
+    },
+    "details": {
+      "type": "object"
+    },
+    "axa_context": {
+      "$ref": "#/$defs/axaEventContext"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "required": [
+          "approver_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "pattern": "^axa_"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "axa_context"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "axaEventContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assurance_level": {
+          "type": "string",
+          "enum": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "A3_partial",
+            "A0_delegated",
+            "A1_delegated",
+            "A2_delegated",
+            "A3_delegated"
+          ]
+        },
+        "proof_id": {
+          "type": "string",
+          "description": "ID of the challenge proof associated with this event."
+        },
+        "transcript_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 digest of the challenge transcript. Hash-links challenge events to audit chain."
+        },
+        "behavioral_confidence": {
+          "$ref": "#/$defs/behavioralConfidenceSnapshot"
+        },
+        "delegation_context": {
+          "$ref": "#/$defs/delegationEventContext"
+        },
+        "rechallenge_reason": {
+          "type": "string",
+          "enum": [
+            "confidence_drop",
+            "risk_escalation",
+            "periodic",
+            "token_refresh"
+          ]
+        },
+        "challenge_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "micro_challenge_type": {
+          "type": "string",
+          "enum": [
+            "session_context_proof"
+          ]
+        }
+      }
+    },
+    "behavioralConfidenceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_authenticity",
+        "autonomous_operation",
+        "threshold_action"
+      ],
+      "properties": {
+        "session_authenticity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "autonomous_operation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold_action": {
+          "type": "string",
+          "enum": [
+            "continue",
+            "log_and_continue",
+            "rechallenge",
+            "degrade_assurance",
+            "terminate_session"
+          ]
+        },
+        "signals_summary": {
+          "type": "object",
+          "description": "Provider-specific signal summary. Structure is opaque to spec."
+        }
+      }
+    },
+    "delegationEventContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delegator_sub": {
+          "type": "string"
+        },
+        "delegate_sub": {
+          "type": "string"
+        },
+        "root_sub": {
+          "type": "string"
+        },
+        "delegation_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "delegation_fan_out": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "delegated_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "callback_result": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "denied",
+            "timeout",
+            "skipped"
+          ]
+        }
+      }
+    }
+  }
+}

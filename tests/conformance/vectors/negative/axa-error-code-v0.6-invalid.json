@@ -1,0 +1,9 @@
+{
+  "_test_id": "AXA-C: invalid error code not in v0.6 registry",
+  "type": "https://example.com/problems/not-a-real-axa-code",
+  "title": "Unknown AXA Error",
+  "status": 403,
+  "correlation_id": "req_axa_deadbeef01",
+  "retryable": false,
+  "error_code": "CHALLENGE_NOT_REAL_CODE"
+}

@@ -1,0 +1,10 @@
+{
+  "discovery_url": "https://api.example.com/.well-known/aas-handshake.json",
+  "nonce_challenge_required": false,
+  "supported_flows": [
+    "agent_assertion"
+  ],
+  "token_ttl_seconds": 900,
+  "scope_binding_required": true,
+  "risk_ceiling_binding_required": true
+}

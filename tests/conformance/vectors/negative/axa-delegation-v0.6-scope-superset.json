@@ -1,0 +1,18 @@
+{
+  "_test_id": "AXA-D03: delegated scope is superset of parent (broader than parent)",
+  "sub": "agent://acme.corp/worker/v1",
+  "aas:delegator_sub": "agent://acme.corp/orchestrator/v1",
+  "aas:root_sub": "agent://acme.corp/orchestrator/v1",
+  "aas:delegation_depth": 1,
+  "aas:max_delegation_depth": 5,
+  "aas:delegation_fan_out": 1,
+  "aas:max_delegation_fan_out": 20,
+  "aas:delegated_scope": ["orders:read", "orders:write", "accounts:delete", "admin:full"],
+  "aas:delegated_risk_ceiling": "high",
+  "aas:delegated_assurance": "A2_delegated",
+  "aas:delegation_path": [
+    "agent://acme.corp/orchestrator/v1",
+    "agent://acme.corp/worker/v1"
+  ],
+  "_note": "This vector tests scope superset validation. The delegated scope includes admin:full which exceeds a reasonable parent scope. Providers MUST validate that delegated scope is a subset of parent scope."
+}

@@ -1,0 +1,68 @@
+{
+  "standard": "AAS",
+  "version": "0.4.0",
+  "conformance_level": "operational",
+  "manifest_ttl_seconds": 300,
+  "service": {
+    "name": "bad-assurance-service",
+    "base_url": "https://api.example.com",
+    "environment": "staging",
+    "contact": "ops@example.com"
+  },
+  "auth": {
+    "profile": "oauth2-m2m-core",
+    "methods": ["oauth2_client_credentials"],
+    "scopes_supported": ["tasks.read", "tasks.write"]
+  },
+  "operations": [
+    {
+      "id": "tasks.create",
+      "operation_version": "1.0.0",
+      "description": "Create task",
+      "path": "/v1/tasks",
+      "method": "POST",
+      "input_schema": "https://api.example.com/schemas/v1/tasks.create.input.json",
+      "output_schema": "https://api.example.com/schemas/v1/tasks.create.output.json",
+      "idempotent": true,
+      "risk_tier": "low",
+      "requires_human_approval": false
+    }
+  ],
+  "trust_tiers": {
+    "unknown": {
+      "max_risk_tier": "medium",
+      "max_requests_per_minute": 30,
+      "required_assurance": "verified_identity"
+    },
+    "verified": {
+      "max_risk_tier": "high",
+      "max_requests_per_minute": 120,
+      "required_assurance": "verified_identity"
+    },
+    "internal": {
+      "max_risk_tier": "high",
+      "max_requests_per_minute": 600,
+      "required_assurance": "enterprise_attested"
+    }
+  },
+  "economic_controls": {
+    "max_request_tokens": 8192,
+    "max_response_tokens": 4096,
+    "max_latency_ms": 5000,
+    "fallback_policy": "summarize"
+  },
+  "slos": {
+    "success_rate_target": 0.995,
+    "p95_latency_ms": 1500,
+    "approval_wait_p95_seconds": 120,
+    "policy_false_positive_rate": 0.01
+  },
+  "handshake": {
+    "discovery_url": "https://api.example.com/.well-known/aas-handshake.json",
+    "nonce_challenge_required": true,
+    "supported_flows": ["agent_assertion"],
+    "token_ttl_seconds": 900,
+    "scope_binding_required": true,
+    "risk_ceiling_binding_required": true
+  }
+}

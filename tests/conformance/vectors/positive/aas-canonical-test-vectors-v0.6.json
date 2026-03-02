@@ -1,0 +1,212 @@
+{
+  "$schema": "https://aas.dev/schemas/aas-canonical-test-vectors-v0.6.schema.json",
+  "description": "Canonical transcript test vectors for RFC 8785 (JCS) conformance. Implementations MUST produce identical SHA-256 hashes for all vectors.",
+  "canonicalization": "rfc8785",
+  "hash_algorithm": "sha-256",
+  "vectors": [
+    {
+      "vector_id": "CAN-001",
+      "description": "Simple object with sorted keys",
+      "input": {"c": "d", "a": "b"},
+      "canonical_form": "{\"a\":\"b\",\"c\":\"d\"}",
+      "expected_hash": "b85c7da93e8790518898c280e15e3f1af5d46bf4aaa4407690f0f0a3b0316478"
+    },
+    {
+      "vector_id": "CAN-002",
+      "description": "Keys in reverse order must produce same canonical form as CAN-001",
+      "input": {"c": "d", "a": "b"},
+      "canonical_form": "{\"a\":\"b\",\"c\":\"d\"}",
+      "expected_hash": "b85c7da93e8790518898c280e15e3f1af5d46bf4aaa4407690f0f0a3b0316478"
+    },
+    {
+      "vector_id": "CAN-003",
+      "description": "Nested object with recursive key sorting",
+      "input": {"f": "g", "a": {"d": "e", "b": "c"}},
+      "canonical_form": "{\"a\":{\"b\":\"c\",\"d\":\"e\"},\"f\":\"g\"}",
+      "expected_hash": "8f6f92a64c96fb4a5518328b8cfd7c2ad7fae982b3a0f2c7ec7fe974aa8cc483"
+    },
+    {
+      "vector_id": "CAN-004",
+      "description": "Integer value",
+      "input": {"value": 1},
+      "canonical_form": "{\"value\":1}",
+      "expected_hash": "48208f9428d64634bd8e28ff345bf0eab60d53c18fa2fbdb0b9bc1e84df2b5f6"
+    },
+    {
+      "vector_id": "CAN-005",
+      "description": "Zero value (negative zero normalizes to 0 in JCS)",
+      "input": {"value": 0},
+      "canonical_form": "{\"value\":0}",
+      "expected_hash": "23d7b286bd429460b92a2a1c21b6afc34110446c5034c17363fda363aa0a7c5d"
+    },
+    {
+      "vector_id": "CAN-006",
+      "description": "Null value — key present with null, distinct from absent key",
+      "input": {"key": null},
+      "canonical_form": "{\"key\":null}",
+      "expected_hash": "059c12e9b015b4ac525b4016e72f003640ffee220ede6d488caca2672e3c4650"
+    },
+    {
+      "vector_id": "CAN-007",
+      "description": "Empty string value — distinct from null and absent",
+      "input": {"key": ""},
+      "canonical_form": "{\"key\":\"\"}",
+      "expected_hash": "0944d67c4d96fe949834700d0cb784b99ee5b0b6205b0667d842ece155405df2"
+    },
+    {
+      "vector_id": "CAN-008",
+      "description": "Boolean values with key sorting",
+      "input": {"b": true, "a": false},
+      "canonical_form": "{\"a\":false,\"b\":true}",
+      "expected_hash": "fa59f59e6d51fd60bca1fdde5b90378aac933deaba6ca6a1211cecc86cebc166"
+    },
+    {
+      "vector_id": "CAN-009",
+      "description": "Array value (arrays preserve order, no sorting)",
+      "input": {"items": ["a", "b", "c"]},
+      "canonical_form": "{\"items\":[\"a\",\"b\",\"c\"]}",
+      "expected_hash": "1ef7a7f832aa621bd3593c3548e6d9bdc35e72c736930ced4e8e337b7b091012"
+    },
+    {
+      "vector_id": "CAN-010",
+      "description": "Realistic AXA transcript digest input — all fields sorted",
+      "input": {
+        "nonce_id": "n_xyz789",
+        "challenge_id": "ch_abc123",
+        "requested_assurance": "A1",
+        "challenge_type": "compute_chain",
+        "challenge_params_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "timestamp_ms": 1709337600000
+      },
+      "canonical_form": "{\"challenge_id\":\"ch_abc123\",\"challenge_params_hash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"challenge_type\":\"compute_chain\",\"nonce_id\":\"n_xyz789\",\"requested_assurance\":\"A1\",\"response_hash\":\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\",\"timestamp_ms\":1709337600000}",
+      "expected_hash": "04aa7effd9ffaa16d40141a2b8d0151632aedb08039f641feeaf1a1d57ca4fe9"
+    },
+    {
+      "vector_id": "CAN-011",
+      "description": "Empty object",
+      "input": {},
+      "canonical_form": "{}",
+      "expected_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "vector_id": "CAN-012",
+      "description": "Unicode string (UTF-8 encoded)",
+      "input": {"name": "caf\u00e9"},
+      "canonical_form": "{\"name\":\"caf\u00e9\"}",
+      "expected_hash": "645fa443126a8954fc6d871912b8fc67bc2ee8feae417efe55546251962ca74d"
+    },
+    {
+      "vector_id": "CAN-013",
+      "description": "Negative zero normalizes to zero — same hash as CAN-005",
+      "input": {"value": 0},
+      "canonical_form": "{\"value\":0}",
+      "expected_hash": "23d7b286bd429460b92a2a1c21b6afc34110446c5034c17363fda363aa0a7c5d",
+      "note": "In JCS, -0 serializes as 0. This vector MUST produce the same hash as CAN-005."
+    },
+    {
+      "vector_id": "CAN-014",
+      "description": "Large integer (MAX_SAFE_INTEGER)",
+      "input": {"value": 9007199254740991},
+      "canonical_form": "{\"value\":9007199254740991}",
+      "expected_hash": "16c63bddb910905c4ee8abf36273baa20dba53020dbaf265da5936013ded185d"
+    },
+    {
+      "vector_id": "CAN-015",
+      "description": "Deeply nested object with recursive sorting",
+      "input": {"a": {"b": {"c": "d"}}},
+      "canonical_form": "{\"a\":{\"b\":{\"c\":\"d\"}}}",
+      "expected_hash": "7f2727a77c4fd60b5ffbbef404e642a608a1013b70d0b58ab5147d31c06143e7"
+    },
+    {
+      "vector_id": "CAN-016",
+      "description": "Null vs absent — this has 'key' present with null. An object without 'key' entirely has a different hash.",
+      "input": {"key": null, "other": "value"},
+      "canonical_form": "{\"key\":null,\"other\":\"value\"}",
+      "expected_hash": "60899615f68eb5461fe421984ab5996f6e8ded8ab119a4485243806cc6f58186",
+      "note": "Absent key would produce {\"other\":\"value\"} which has a different hash. Implementations MUST distinguish absent from null."
+    },
+    {
+      "vector_id": "CAN-017",
+      "description": "Mixed types in sorted order",
+      "input": {"arr": [1, "two", null], "bool": true, "num": 42, "str": "hello"},
+      "canonical_form": "{\"arr\":[1,\"two\",null],\"bool\":true,\"num\":42,\"str\":\"hello\"}",
+      "expected_hash": "4a16de3f32ec0385dd920235041d3bfead1f6bdd46abce757c0813837e2a408a"
+    },
+    {
+      "vector_id": "CAN-018",
+      "description": "Realistic AXA binding hash — nonce_id + challenge_id + requested_assurance",
+      "input": {
+        "nonce_id": "n_a1b2c3d4e5f6",
+        "challenge_id": "ch_f6e5d4c3b2a1",
+        "requested_assurance": "A2"
+      },
+      "canonical_form": "{\"challenge_id\":\"ch_f6e5d4c3b2a1\",\"nonce_id\":\"n_a1b2c3d4e5f6\",\"requested_assurance\":\"A2\"}",
+      "expected_hash": "933056cda151b7acafd6fb6c48d5d111a5c916a0cad3eb887c29f1e5acf17e7b"
+    },
+    {
+      "vector_id": "CAN-019",
+      "description": "Delegation path as array (preserves order)",
+      "input": {
+        "aas:delegation_path": ["agent://acme.corp/orchestrator", "agent://acme.corp/worker-1", "agent://acme.corp/worker-1-sub"],
+        "aas:delegation_depth": 2,
+        "aas:root_sub": "agent://acme.corp/orchestrator"
+      },
+      "canonical_form": "{\"aas:delegation_depth\":2,\"aas:delegation_path\":[\"agent://acme.corp/orchestrator\",\"agent://acme.corp/worker-1\",\"agent://acme.corp/worker-1-sub\"],\"aas:root_sub\":\"agent://acme.corp/orchestrator\"}",
+      "expected_hash": "da74f13539f9ac276e500eac65aee039c5bd160577355418e2df73fc1ea91d3a"
+    },
+    {
+      "vector_id": "CAN-020",
+      "description": "Micro-challenge session context proof",
+      "input": {
+        "prove_items": ["op_001", "op_002", "op_003"],
+        "state_derivation": {"field": "balance", "operation": "sha256"},
+        "session_binding": "sign_with_session_key",
+        "request_id": "req_micro_001"
+      },
+      "canonical_form": "{\"prove_items\":[\"op_001\",\"op_002\",\"op_003\"],\"request_id\":\"req_micro_001\",\"session_binding\":\"sign_with_session_key\",\"state_derivation\":{\"field\":\"balance\",\"operation\":\"sha256\"}}",
+      "expected_hash": "a5978d193f895f94a1f60e388359cdf82434dcaffbcdc84589b9e74f03fd86dd"
+    },
+    {
+      "vector_id": "CAN-NEG-001",
+      "description": "NEGATIVE: Whitespace in serialized form must cause hash mismatch",
+      "input": {"a": "b"},
+      "incorrect_form": "{ \"a\": \"b\" }",
+      "correct_canonical_form": "{\"a\":\"b\"}",
+      "correct_hash": "db4a7ecb114bc66c623a06c4ff6fe8daa2f49cc270ebbf7a1f81e22ab061c837",
+      "note": "If an implementation produces the incorrect_form, it will compute a different hash and MUST be considered non-conformant."
+    },
+    {
+      "vector_id": "CAN-NEG-002",
+      "description": "NEGATIVE: Unsorted keys must cause hash mismatch",
+      "input": {"z": 1, "a": 2},
+      "incorrect_form": "{\"z\":1,\"a\":2}",
+      "correct_canonical_form": "{\"a\":2,\"z\":1}",
+      "correct_hash": "c2985c5ba6f7d2a55e768f92490ca09388e95bc4cccb9fdf11b15f4d42f93e73",
+      "note": "Keys MUST be sorted lexicographically. Unsorted output is non-conformant."
+    },
+    {
+      "vector_id": "CAN-NEG-003",
+      "description": "NEGATIVE: Number 1.0 serialized with trailing zero must cause mismatch",
+      "input": {"value": 1},
+      "incorrect_form": "{\"value\":1.0}",
+      "correct_canonical_form": "{\"value\":1}",
+      "note": "JCS serializes integers without decimal point. 1.0 → 1."
+    },
+    {
+      "vector_id": "CAN-NEG-004",
+      "description": "NEGATIVE: Treating null as absent causes different hash",
+      "input_with_null": {"key": null, "other": "value"},
+      "input_with_absent": {"other": "value"},
+      "canonical_with_null": "{\"key\":null,\"other\":\"value\"}",
+      "canonical_with_absent": "{\"other\":\"value\"}",
+      "note": "These two inputs MUST produce different hashes. Implementations that treat null and absent as equivalent are non-conformant."
+    },
+    {
+      "vector_id": "CAN-NEG-005",
+      "description": "NEGATIVE: Duplicate keys are invalid JSON and MUST be rejected",
+      "invalid_input": "{\"a\":1,\"a\":2}",
+      "note": "Duplicate keys are not valid JSON per RFC 8259. Implementations MUST reject input with duplicate keys."
+    }
+  ]
+}

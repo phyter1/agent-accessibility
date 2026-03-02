@@ -1,0 +1,21 @@
+{
+  "event_id": "evt_axa_rech_001",
+  "timestamp": "2026-03-01T12:30:00Z",
+  "correlation_id": "corr_axa_001",
+  "actor_type": "agent",
+  "actor_id": "agent://acme.corp/orchestrator/v1",
+  "event_type": "axa_rechallenge_triggered",
+  "outcome": "pending",
+  "event_hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "prev_event_hash": "f6e5d4c3b2a1f6e5d4c3b2a1f6e5d4c3b2a1f6e5d4c3b2a1f6e5d4c3b2a1f6e5",
+  "axa_context": {
+    "assurance_level": "A2",
+    "proof_id": "proof_xyz789",
+    "rechallenge_reason": "confidence_drop",
+    "behavioral_confidence": {
+      "session_authenticity": 0.42,
+      "autonomous_operation": 0.78,
+      "threshold_action": "rechallenge"
+    }
+  }
+}

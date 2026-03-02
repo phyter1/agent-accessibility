@@ -1,0 +1,12 @@
+{
+  "_test_id": "AXA-G: AXA event type without axa_context",
+  "event_id": "evt_no_ctx_001",
+  "timestamp": "2026-03-01T14:00:00Z",
+  "correlation_id": "corr_no_ctx_001",
+  "actor_type": "agent",
+  "actor_id": "agent://test/agent-1",
+  "event_type": "axa_challenge_issued",
+  "outcome": "success",
+  "event_hash": "deadbeef01234567deadbeef01234567deadbeef01234567deadbeef01234567",
+  "prev_event_hash": "genesis"
+}

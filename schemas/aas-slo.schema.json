@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-slo.schema.json",
+  "title": "AAS SLO Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success_rate_target",
+    "p95_latency_ms",
+    "approval_wait_p95_seconds",
+    "policy_false_positive_rate"
+  ],
+  "properties": {
+    "success_rate_target": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "p95_latency_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "approval_wait_p95_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "policy_false_positive_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "error_budget_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

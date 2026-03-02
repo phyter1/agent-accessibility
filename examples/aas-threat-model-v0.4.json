@@ -1,0 +1,22 @@
+{
+  "model_version": "1.0.0",
+  "last_reviewed": "2026-03-01T00:00:00Z",
+  "threats": [
+    {
+      "id": "THREAT-001",
+      "category": "prompt_injection",
+      "severity": "high",
+      "status": "mitigated",
+      "vector": "Untrusted text attempts to override operation policy.",
+      "mitigation_controls": [
+        "schema-first argument validation",
+        "allowlist-based tool routing"
+      ],
+      "detection_controls": [
+        "policy violation counters",
+        "anomaly alerts"
+      ],
+      "owner": "security-team"
+    }
+  ]
+}

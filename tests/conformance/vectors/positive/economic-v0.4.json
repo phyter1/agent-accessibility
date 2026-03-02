@@ -1,0 +1,7 @@
+{
+  "max_request_tokens": 8192,
+  "max_response_tokens": 4096,
+  "max_latency_ms": 5000,
+  "fallback_policy": "summarize",
+  "max_cost_usd_per_1k_requests": 2.5
+}

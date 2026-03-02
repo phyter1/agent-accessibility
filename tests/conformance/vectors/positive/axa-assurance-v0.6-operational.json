@@ -1,0 +1,131 @@
+{
+  "supported_assurance_levels": ["A0", "A1", "A2"],
+  "minimum_assurance_level": "A1",
+  "challenge_catalog_uri": "https://api.example.com/.well-known/aas-challenge-catalog.json",
+  "challenge_catalog_version": "1.0.0",
+  "canonicalization": {
+    "json_canonicalization": "rfc8785",
+    "signature_algorithms": [
+      {
+        "algorithm": "ed25519",
+        "status": "required"
+      },
+      {
+        "algorithm": "es256",
+        "status": "recommended"
+      }
+    ],
+    "hash_algorithm": "sha-256",
+    "proof_token_type": "axa+jwt"
+  },
+  "assurance_requirements": {
+    "A0": {
+      "identity_proof": "signed_nonce",
+      "challenge_required": false,
+      "behavioral_monitoring": false,
+      "attestation_required": false,
+      "max_token_ttl_seconds": 3600,
+      "risk_ceiling": "low"
+    },
+    "A1": {
+      "identity_proof": "signed_nonce_and_challenge",
+      "challenge_required": true,
+      "required_challenge_types": ["compute_chain", "schema_transform"],
+      "behavioral_monitoring": false,
+      "attestation_required": false,
+      "max_token_ttl_seconds": 1800,
+      "risk_ceiling": "medium"
+    },
+    "A2": {
+      "identity_proof": "signed_nonce_and_challenge",
+      "challenge_required": true,
+      "required_challenge_types": ["compute_chain", "schema_transform", "state_traversal"],
+      "behavioral_monitoring": true,
+      "attestation_required": false,
+      "max_token_ttl_seconds": 900,
+      "risk_ceiling": "high"
+    }
+  },
+  "behavioral_policy": {
+    "scoring_dimensions": [
+      {
+        "dimension": "session_authenticity",
+        "range_min": 0,
+        "range_max": 1,
+        "description": "Is this the same entity that passed the initial challenge?"
+      },
+      {
+        "dimension": "autonomous_operation",
+        "range_min": 0,
+        "range_max": 1,
+        "description": "Is this entity operating independently as software?"
+      }
+    ],
+    "signals": [
+      {
+        "signal_id": "timing_coherence_001",
+        "dimension": "session_authenticity",
+        "category": "timing_coherence",
+        "description": "Request-to-request timing consistency"
+      },
+      {
+        "signal_id": "correction_density_001",
+        "dimension": "session_authenticity",
+        "category": "correction_density",
+        "description": "Frequency of corrective request patterns"
+      },
+      {
+        "signal_id": "intent_coherence_001",
+        "dimension": "autonomous_operation",
+        "category": "intent_coherence",
+        "description": "Alignment between declared operational domain and actual request patterns"
+      },
+      {
+        "signal_id": "tool_use_001",
+        "dimension": "autonomous_operation",
+        "category": "tool_use_naturalness",
+        "description": "API call sequencing naturalness"
+      },
+      {
+        "signal_id": "error_recovery_001",
+        "dimension": "autonomous_operation",
+        "category": "error_recovery",
+        "description": "Error handling and retry patterns"
+      }
+    ],
+    "confidence_thresholds": {
+      "high": {
+        "min_score": 0.8,
+        "action": "continue"
+      },
+      "medium": {
+        "min_score": 0.5,
+        "action": "log_and_continue"
+      },
+      "low": {
+        "min_score": 0.3,
+        "action": "rechallenge"
+      },
+      "critical": {
+        "min_score": 0.0,
+        "action": "terminate_session"
+      }
+    },
+    "micro_challenge_enabled": true
+  },
+  "rechallenge_policy": {
+    "triggers": ["confidence_drop", "risk_escalation"],
+    "grace_window_ms": 5000
+  },
+  "delegation_policy": {
+    "max_delegation_depth": 5,
+    "max_delegation_fan_out": 20,
+    "callback_verification": "optional",
+    "rechallenge_on_risk_escalation": true
+  },
+  "degradation_policy": {
+    "on_challenge_infra_failure": "degrade_to_A0",
+    "on_attestation_infra_failure": "reject"
+  },
+  "intent_source_required": false
+}

@@ -1,0 +1,16 @@
+{
+  "_test_id": "AXA-C: removed challenge type cannot be MVCS required",
+  "catalog_version": "2.0.0",
+  "challenge_types": [
+    {
+      "type_id": "compute_chain",
+      "version": "2.0.0",
+      "lifecycle": "removed",
+      "minimum_assurance_level": "A1",
+      "mvcs_required": true,
+      "description": "This should fail: a removed challenge cannot be MVCS required.",
+      "time_limit_ms": 5000,
+      "params_schema_uri": "https://aas.dev/schemas/challenges/compute-chain-params.json"
+    }
+  ]
+}

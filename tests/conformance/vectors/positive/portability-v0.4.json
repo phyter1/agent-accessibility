@@ -1,0 +1,16 @@
+{
+  "profile_version": "1.0.0",
+  "minimum_interop_fields": [
+    "id",
+    "method",
+    "path",
+    "input_schema"
+  ],
+  "protocol_mappings": {
+    "openapi": true,
+    "mcp": true,
+    "a2a": true
+  },
+  "fallback_behavior": "degrade",
+  "unsupported_features": []
+}

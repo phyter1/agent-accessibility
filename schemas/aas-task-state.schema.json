@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aas.dev/schemas/aas-task-state.schema.json",
+  "title": "AAS Task State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "state"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "working",
+        "input_required",
+        "awaiting_approval",
+        "completed",
+        "failed",
+        "canceled"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "error_code": {
+      "$ref": "./aas-error-codes-v0.4.schema.json"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  }
+}
